@@ -19,6 +19,7 @@ use App\Http\Controllers\Api\SavingsGoalController;
 use App\Http\Controllers\Api\ScenarioController;
 use App\Http\Controllers\Api\SettingsController;
 use App\Http\Controllers\Api\StatementController;
+use App\Http\Controllers\Api\SyncController;
 use App\Http\Controllers\Api\TransactionController;
 use App\Http\Controllers\Api\WhatIfController;
 use Illuminate\Support\Facades\Route;
@@ -47,6 +48,10 @@ Route::middleware('auth:sanctum')->group(function () {
     // ---- forecast, what-if ----
     Route::get('forecast', [ForecastController::class, 'show']);
     Route::post('what-if/run', [WhatIfController::class, 'run']);
+
+    // ---- offline sync ----
+    Route::post('sync/push', [SyncController::class, 'push'])->middleware('throttle:sync');
+    Route::get('sync/pull', [SyncController::class, 'pull'])->middleware('throttle:sync');
 
     // ---- installments ----
     Route::get('installments', [InstallmentController::class, 'index']);

@@ -23,12 +23,18 @@ final class TransactionService
     ) {
     }
 
-    /** @param array<string, mixed> $data */
-    public function create(array $data): Transaction
+    /**
+     * @param array<string, mixed> $data
+     * @param string|null $id client-generated UUID (offline sync); null lets the model generate one
+     */
+    public function create(array $data, ?string $id = null): Transaction
     {
-        return DB::transaction(function () use ($data): Transaction {
+        return DB::transaction(function () use ($data, $id): Transaction {
             $transaction = new Transaction();
             $transaction->fill($this->normalize($data));
+            if ($id !== null) {
+                $transaction->id = $id;
+            }
             $this->attachStatement($transaction);
             $transaction->save();
             $this->recalculate([$transaction->credit_card_id]);

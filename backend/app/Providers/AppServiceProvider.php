@@ -20,5 +20,10 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('auth', function (Request $request) {
             return Limit::perMinute(10)->by($request->ip() . '|' . strtolower((string) $request->input('email')));
         });
+
+        // Sync: 120 requests per minute per user (falls back to the IP).
+        RateLimiter::for('sync', function (Request $request) {
+            return Limit::perMinute(120)->by((string) ($request->user()?->getAuthIdentifier() ?? $request->ip()));
+        });
     }
 }

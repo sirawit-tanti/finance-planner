@@ -2,9 +2,8 @@
 
 namespace App\Http\Requests;
 
-use App\Support\Rules;
+use App\Http\Rules\SavingsContributionRules;
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Validation\Rule;
 
 class SavingsContributionRequest extends FormRequest
 {
@@ -15,13 +14,6 @@ class SavingsContributionRequest extends FormRequest
 
     public function rules(): array
     {
-        return [
-            'contribution_date' => [
-                'required', 'date_format:Y-m-d',
-                ...($this->input('status') === 'actual' ? [Rules::notFuture()] : []),
-            ],
-            'amount' => ['required', Rules::MONEY, 'gt:0'],
-            'status' => ['sometimes', Rule::in(['planned', 'actual'])],
-        ];
+        return SavingsContributionRules::for($this->all());
     }
 }

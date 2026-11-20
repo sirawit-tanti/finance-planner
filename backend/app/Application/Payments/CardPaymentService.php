@@ -28,10 +28,13 @@ final class CardPaymentService
         $this->assigner = new StatementAssigner();
     }
 
-    /** @param array{account_id: string, payment_date: string, amount: string|int|float, note?: ?string} $data */
-    public function pay(CreditCardStatement $statement, array $data): CreditCardPayment
+    /**
+     * @param array{account_id: string, payment_date: string, amount: string|int|float, note?: ?string} $data
+     * @param string|null $id client-generated UUID (offline sync)
+     */
+    public function pay(CreditCardStatement $statement, array $data, ?string $id = null): CreditCardPayment
     {
-        return DB::transaction(function () use ($statement, $data): CreditCardPayment {
+        return DB::transaction(function () use ($statement, $data, $id): CreditCardPayment {
             $locked = CreditCardStatement::query()->lockForUpdate()->findOrFail($statement->id);
             $card = CreditCard::query()->findOrFail($locked->credit_card_id);
             $date = Day::parse($data['payment_date']);
@@ -67,7 +70,11 @@ final class CardPaymentService
                 'amount' => (string) $data['amount'],
                 'kind' => $kind,
                 'note' => $data['note'] ?? null,
-            ])->save();
+            ]);
+            if ($id !== null) {
+                $payment->id = $id;
+            }
+            $payment->save();
 
             $this->recalculator->recalculateCard($card);
 
