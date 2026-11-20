@@ -1,5 +1,11 @@
 @import "tailwindcss";
 
-/* Class-based dark mode: adding the "dark" class on <html> switches theme.
-   Phase 4 adds the toggle; "system" preference will be the default. */
+/* Class-based dark mode: the "dark" class on <html> switches the theme (see ThemeProvider). */
 @custom-variant dark (&:where(.dark, .dark *));
+
+/* System fonts only: nothing to download, so the app looks the same offline. */
+@theme {
+  --font-sans:
+    system-ui, -apple-system, "Segoe UI", "Noto Sans Thai", "Sarabun", Roboto,
+    sans-serif;
+}
