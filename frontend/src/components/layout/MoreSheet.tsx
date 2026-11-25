@@ -1,3 +1,4 @@
+import { LogOut } from "lucide-react";
 import { useEffect } from "react";
 import { NavLink } from "react-router-dom";
 import { Button } from "../ui/Button";
@@ -44,33 +45,36 @@ export function MoreSheet({ userName, onClose, onLogout, loggingOut }: Props) {
           </Button>
         </div>
         <div className="grid grid-cols-3 gap-2">
-          {NAV_ITEMS.map((item) => (
-            <NavLink
-              key={item.to}
-              to={item.to}
-              end={item.end}
-              onClick={onClose}
-              className={({ isActive }) =>
-                `flex flex-col items-center gap-1 rounded-xl p-3 text-center text-xs font-medium ${
-                  isActive
-                    ? "bg-teal-50 text-teal-700 dark:bg-teal-950 dark:text-teal-300"
-                    : "text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"
-                }`
-              }
-            >
-              <span aria-hidden="true" className="text-2xl">
-                {item.icon}
-              </span>
-              <span>{item.label}</span>
-            </NavLink>
-          ))}
+          {NAV_ITEMS.map((item) => {
+            const Icon = item.icon;
+
+            return (
+              <NavLink
+                key={item.to}
+                to={item.to}
+                end={item.end}
+                onClick={onClose}
+                className={({ isActive }) =>
+                  `flex flex-col items-center gap-1 rounded-xl p-3 text-center text-xs font-medium ${
+                    isActive
+                      ? "bg-teal-50 text-teal-700 dark:bg-teal-950 dark:text-teal-300"
+                      : "text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"
+                  }`
+                }
+              >
+                <Icon className="h-6 w-6" aria-hidden="true" />
+                <span>{item.label}</span>
+              </NavLink>
+            );
+          })}
         </div>
         <Button
           variant="secondary"
-          className="mt-4 w-full"
+          className="mt-4 w-full gap-2"
           onClick={onLogout}
           loading={loggingOut}
         >
+          <LogOut className="h-4 w-4" aria-hidden="true" />
           ออกจากระบบ
         </Button>
       </div>

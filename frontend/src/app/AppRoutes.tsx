@@ -3,6 +3,7 @@ import { AppLayout } from "../components/layout/AppLayout";
 import DashboardPage from "../features/dashboard/DashboardPage";
 import LoginPage from "../features/auth/LoginPage";
 import RegisterPage from "../features/auth/RegisterPage";
+import SyncIssuesPage from "../features/sync/SyncIssuesPage";
 import { NotFoundPage } from "../pages/NotFoundPage";
 import { PlaceholderPage } from "../pages/PlaceholderPage";
 import { GuestOnly, RequireAuth } from "./guards";
@@ -58,6 +59,7 @@ export function AppRoutes() {
             path="settings"
             element={<PlaceholderPage title="ตั้งค่า" step="4.5e" />}
           />
+          <Route path="sync-issues" element={<SyncIssuesPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Route>
       </Route>

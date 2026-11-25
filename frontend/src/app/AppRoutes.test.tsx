@@ -4,6 +4,7 @@ import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it } from "vitest";
 import { ThemeProvider } from "../components/theme/ThemeProvider";
 import { AuthProvider } from "../features/auth/AuthProvider";
+import { SyncProvider } from "../features/sync/SyncProvider";
 import { getToken, setSession } from "../lib/auth/session";
 import { jsonResponse, stubFetch, testUser } from "../test/mockApi";
 import { AppRoutes } from "./AppRoutes";
@@ -12,9 +13,11 @@ function renderApp(path = "/") {
   return render(
     <ThemeProvider>
       <AuthProvider>
-        <MemoryRouter initialEntries={[path]}>
-          <AppRoutes />
-        </MemoryRouter>
+        <SyncProvider autoSync={false}>
+          <MemoryRouter initialEntries={[path]}>
+            <AppRoutes />
+          </MemoryRouter>
+        </SyncProvider>
       </AuthProvider>
     </ThemeProvider>,
   );

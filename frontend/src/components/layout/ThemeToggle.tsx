@@ -1,5 +1,5 @@
-import { useTheme } from "../theme/themeContext";
-import type { ThemeMode } from "../theme/themeContext";
+import { Monitor, Moon, Sun } from "lucide-react";
+import { useTheme, type ThemeMode } from "../theme/themeContext";
 
 const NEXT: Record<ThemeMode, ThemeMode> = {
   system: "light",
@@ -11,14 +11,11 @@ const LABEL: Record<ThemeMode, string> = {
   light: "สว่าง",
   dark: "มืด",
 };
-const ICON: Record<ThemeMode, string> = {
-  system: "🖥️",
-  light: "☀️",
-  dark: "🌙",
-};
+const ICON = { system: Monitor, light: Sun, dark: Moon } as const;
 
 export function ThemeToggle() {
   const { mode, setMode } = useTheme();
+  const Icon = ICON[mode];
 
   return (
     <button
@@ -26,9 +23,9 @@ export function ThemeToggle() {
       onClick={() => setMode(NEXT[mode])}
       aria-label={`ธีม: ${LABEL[mode]} (กดเพื่อเปลี่ยน)`}
       title={`ธีม: ${LABEL[mode]}`}
-      className="rounded-lg px-2.5 py-1.5 text-lg hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-teal-600 dark:hover:bg-slate-800"
+      className="rounded-lg p-2 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-teal-600 dark:hover:bg-slate-800"
     >
-      <span aria-hidden="true">{ICON[mode]}</span>
+      <Icon className="h-5 w-5" aria-hidden="true" />
     </button>
   );
 }
