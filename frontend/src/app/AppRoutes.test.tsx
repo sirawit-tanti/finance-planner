@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it } from "vitest";
@@ -6,6 +6,7 @@ import { ThemeProvider } from "../components/theme/ThemeProvider";
 import { AuthProvider } from "../features/auth/AuthProvider";
 import { SyncProvider } from "../features/sync/SyncProvider";
 import { getToken, setSession } from "../lib/auth/session";
+import { defaultApi } from "../test/fixtures";
 import { jsonResponse, stubFetch, testUser } from "../test/mockApi";
 import { AppRoutes } from "./AppRoutes";
 
@@ -23,15 +24,6 @@ function renderApp(path = "/") {
   );
 }
 
-const dashboard = {
-  data: {
-    as_of: "2026-11-19",
-    cash_now: "10000.00",
-    free_to_spend: "-700.00",
-    emergency_fund: "3000.00",
-  },
-};
-
 describe("routing and authentication", () => {
   it("sends a visitor without a session to the login page", async () => {
     renderApp("/forecast");
@@ -43,30 +35,49 @@ describe("routing and authentication", () => {
 
   it("shows the dashboard with formatted money for a signed-in user", async () => {
     setSession("tok", testUser);
-    stubFetch((url) =>
-      url.endsWith("/api/auth/me")
-        ? jsonResponse({ user: testUser })
-        : jsonResponse(dashboard),
-    );
+    stubFetch(defaultApi);
 
     renderApp("/");
 
     expect(
       await screen.findByRole("heading", { name: "ภาพรวมการเงิน" }),
     ).toBeInTheDocument();
-    expect(await screen.findByText("฿10,000.00")).toBeInTheDocument();
-    expect(screen.getByText("-฿700.00")).toBeInTheDocument();
-    expect(screen.getByText(/19 พ\.ย\. 2569/)).toBeInTheDocument();
+    expect(
+      within(
+        await screen.findByRole("region", { name: "เงินสดคงเหลือ" }),
+      ).getByText("฿10,000.00"),
+    ).toBeInTheDocument();
+    expect(
+      within(
+        screen.getByRole("region", { name: "เงินที่ใช้จ่ายได้จริง" }),
+      ).getByText("-฿700.00"),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/ข้อมูล ณ วันที่ 19 พ\.ย\. 2569/),
+    ).toBeInTheDocument();
+  });
+
+  it("opens the forecast page from a deep link", async () => {
+    setSession("tok", testUser);
+    stubFetch(defaultApi);
+
+    renderApp("/forecast");
+
+    expect(
+      await screen.findByRole("heading", { name: "พยากรณ์เงินสด" }),
+    ).toBeInTheDocument();
+    expect(
+      await screen.findByRole("table", { name: "ตารางพยากรณ์รายเดือน" }),
+    ).toBeInTheDocument();
   });
 
   it("logs in and lands on the dashboard", async () => {
     const user = userEvent.setup();
-    stubFetch((url) => {
-      if (url.endsWith("/api/auth/login"))
-        return jsonResponse({ user: testUser, token: "new-token" });
-      if (url.endsWith("/api/dashboard")) return jsonResponse(dashboard);
-      return jsonResponse({ message: "not found" }, 404);
-    });
+    stubFetch((url) =>
+      url.endsWith("/api/auth/login")
+        ? jsonResponse({ user: testUser, token: "new-token" })
+        : defaultApi(url),
+    );
 
     renderApp("/login");
     await user.type(

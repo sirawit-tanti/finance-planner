@@ -3,6 +3,7 @@ import { AppLayout } from "../components/layout/AppLayout";
 import DashboardPage from "../features/dashboard/DashboardPage";
 import LoginPage from "../features/auth/LoginPage";
 import RegisterPage from "../features/auth/RegisterPage";
+import ForecastPage from "../features/forecast/ForecastPage";
 import SyncIssuesPage from "../features/sync/SyncIssuesPage";
 import { NotFoundPage } from "../pages/NotFoundPage";
 import { PlaceholderPage } from "../pages/PlaceholderPage";
@@ -39,10 +40,7 @@ export function AppRoutes() {
             path="installments"
             element={<PlaceholderPage title="ผ่อนชำระ" step="4.5d" />}
           />
-          <Route
-            path="forecast"
-            element={<PlaceholderPage title="พยากรณ์เงินสด" step="4.5c" />}
-          />
+          <Route path="forecast" element={<ForecastPage />} />
           <Route
             path="what-if"
             element={<PlaceholderPage title="จำลองสถานการณ์" step="4.5d" />}
