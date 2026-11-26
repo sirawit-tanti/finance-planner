@@ -7,6 +7,8 @@ import ForecastPage from "../features/forecast/ForecastPage";
 import SyncIssuesPage from "../features/sync/SyncIssuesPage";
 import CreditCardsPage from "../features/cards/CreditCardsPage";
 import TransactionsPage from "../features/transactions/TransactionsPage";
+import InstallmentsPage from "../features/installments/InstallmentsPage";
+import WhatIfPage from "../features/whatif/WhatIfPage";
 import { NotFoundPage } from "../pages/NotFoundPage";
 import { PlaceholderPage } from "../pages/PlaceholderPage";
 import { GuestOnly, RequireAuth } from "./guards";
@@ -32,15 +34,9 @@ export function AppRoutes() {
             element={<PlaceholderPage title="รายจ่ายประจำ" step="4.5e" />}
           />
           <Route path="credit-cards" element={<CreditCardsPage />} />
-          <Route
-            path="installments"
-            element={<PlaceholderPage title="ผ่อนชำระ" step="4.5d" />}
-          />
+          <Route path="installments" element={<InstallmentsPage />} />
           <Route path="forecast" element={<ForecastPage />} />
-          <Route
-            path="what-if"
-            element={<PlaceholderPage title="จำลองสถานการณ์" step="4.5d" />}
-          />
+          <Route path="what-if" element={<WhatIfPage />} />
           <Route
             path="savings"
             element={<PlaceholderPage title="เป้าหมายออม" step="4.5e" />}
