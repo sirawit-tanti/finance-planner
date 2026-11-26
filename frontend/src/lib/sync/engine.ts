@@ -26,6 +26,7 @@ export interface SyncState {
   lastRun: SyncRun | null;
   /** false when IndexedDB was unavailable and the in-memory fallback is used */
   persistent: boolean;
+  tick: number;
 }
 
 export const IDLE_STATE: SyncState = {
@@ -36,6 +37,7 @@ export const IDLE_STATE: SyncState = {
   lastError: null,
   lastRun: null,
   persistent: true,
+  tick: 0,
 };
 
 export interface EngineDeps {
@@ -132,6 +134,7 @@ export class SyncEngine {
   async enqueue(input: EnqueueInput): Promise<OutboxOp | null> {
     const op = await this.store.enqueue(input);
     await this.refreshCounts();
+    this.setState({ tick: this.state.tick + 1 });
     if (op !== null) this.onEnqueue?.();
     if (op !== null && this.syncOnEnqueue) this.requestSync();
 
@@ -148,6 +151,7 @@ export class SyncEngine {
     else await this.store.resolveDiscard(seq);
 
     await this.refreshCounts();
+    this.setState({ tick: this.state.tick + 1 });
     if (action === "resend") this.requestSync();
   }
 
@@ -155,6 +159,7 @@ export class SyncEngine {
   async wipe(): Promise<void> {
     await this.store.clear();
     await this.refreshCounts();
+    this.setState({ tick: this.state.tick + 1 });
   }
 
   dispose(): void {
@@ -207,6 +212,7 @@ export class SyncEngine {
       this.setState({
         ...counts,
         status: "idle",
+        tick: this.state.tick + 1,
         lastSyncAt: new Date().toISOString(),
         lastError: null,
         lastRun: worthTelling
@@ -223,6 +229,7 @@ export class SyncEngine {
       await this.refreshCounts().catch(() => undefined);
       this.setState({
         status: "error",
+        tick: this.state.tick + 1,
         lastError: message,
         // Tell the user once when it starts failing, not on every retry.
         lastRun: wasError

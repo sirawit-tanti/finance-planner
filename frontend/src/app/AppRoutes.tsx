@@ -5,6 +5,8 @@ import LoginPage from "../features/auth/LoginPage";
 import RegisterPage from "../features/auth/RegisterPage";
 import ForecastPage from "../features/forecast/ForecastPage";
 import SyncIssuesPage from "../features/sync/SyncIssuesPage";
+import CreditCardsPage from "../features/cards/CreditCardsPage";
+import TransactionsPage from "../features/transactions/TransactionsPage";
 import { NotFoundPage } from "../pages/NotFoundPage";
 import { PlaceholderPage } from "../pages/PlaceholderPage";
 import { GuestOnly, RequireAuth } from "./guards";
@@ -20,10 +22,7 @@ export function AppRoutes() {
       <Route element={<RequireAuth />}>
         <Route element={<AppLayout />}>
           <Route index element={<DashboardPage />} />
-          <Route
-            path="transactions"
-            element={<PlaceholderPage title="รายการรับ-จ่าย" step="4.5d" />}
-          />
+          <Route path="transactions" element={<TransactionsPage />} />
           <Route
             path="income"
             element={<PlaceholderPage title="รายรับ" step="4.5e" />}
@@ -32,10 +31,7 @@ export function AppRoutes() {
             path="expenses"
             element={<PlaceholderPage title="รายจ่ายประจำ" step="4.5e" />}
           />
-          <Route
-            path="credit-cards"
-            element={<PlaceholderPage title="บัตรเครดิต" step="4.5d" />}
-          />
+          <Route path="credit-cards" element={<CreditCardsPage />} />
           <Route
             path="installments"
             element={<PlaceholderPage title="ผ่อนชำระ" step="4.5d" />}
