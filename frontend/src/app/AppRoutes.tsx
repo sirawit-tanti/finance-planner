@@ -9,6 +9,9 @@ import CreditCardsPage from "../features/cards/CreditCardsPage";
 import TransactionsPage from "../features/transactions/TransactionsPage";
 import InstallmentsPage from "../features/installments/InstallmentsPage";
 import WhatIfPage from "../features/whatif/WhatIfPage";
+import ExpensesPage from "../features/recurring/ExpensesPage";
+import IncomePage from "../features/recurring/IncomePage";
+import SavingsPage from "../features/savings/SavingsPage";
 import { NotFoundPage } from "../pages/NotFoundPage";
 import { PlaceholderPage } from "../pages/PlaceholderPage";
 import { GuestOnly, RequireAuth } from "./guards";
@@ -25,22 +28,13 @@ export function AppRoutes() {
         <Route element={<AppLayout />}>
           <Route index element={<DashboardPage />} />
           <Route path="transactions" element={<TransactionsPage />} />
-          <Route
-            path="income"
-            element={<PlaceholderPage title="รายรับ" step="4.5e" />}
-          />
-          <Route
-            path="expenses"
-            element={<PlaceholderPage title="รายจ่ายประจำ" step="4.5e" />}
-          />
+          <Route path="income" element={<IncomePage />} />
+          <Route path="expenses" element={<ExpensesPage />} />
           <Route path="credit-cards" element={<CreditCardsPage />} />
           <Route path="installments" element={<InstallmentsPage />} />
           <Route path="forecast" element={<ForecastPage />} />
           <Route path="what-if" element={<WhatIfPage />} />
-          <Route
-            path="savings"
-            element={<PlaceholderPage title="เป้าหมายออม" step="4.5e" />}
-          />
+          <Route path="savings" element={<SavingsPage />} />
           <Route
             path="reports"
             element={<PlaceholderPage title="รายงาน" step="4.5e" />}
