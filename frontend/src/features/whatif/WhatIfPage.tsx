@@ -302,7 +302,7 @@ export default function WhatIfPage() {
 
       {result !== null ? (
         <section aria-label="ผลการจำลอง" className="space-y-4">
-          <Card title="ผลการจำลอง">
+          <Card title="ก่อนและหลังการเปลี่ยนแปลง">
             <div className="mb-4 grid gap-4 sm:grid-cols-2">
               {(
                 [
