@@ -1,5 +1,6 @@
 import "@testing-library/jest-dom/vitest";
 import { afterEach, beforeEach, vi } from "vitest";
+import { setEra } from "../lib/format/era";
 
 // jsdom has neither of these; the theme provider and Recharts need them.
 class ResizeObserverStub {
@@ -15,6 +16,7 @@ class ResizeObserverStub {
 }
 
 beforeEach(() => {
+  setEra("BE");
   vi.stubGlobal("ResizeObserver", ResizeObserverStub);
   Object.defineProperty(window, "matchMedia", {
     writable: true,

@@ -4,7 +4,9 @@
  * so the device timezone can never shift a day.
  */
 
-export type YearEra = "BE" | "CE";
+import { getEra, type YearEra } from "./era";
+
+export type { YearEra };
 
 const MONTHS = [
   "ม.ค.",
@@ -29,7 +31,7 @@ function displayYear(year: number, era: YearEra): number {
 }
 
 /** "2026-11-19" => "19 พ.ย. 2569". An impossible date ("2026-02-30") => "—". */
-export function formatDate(ymd: string, era: YearEra = "BE"): string {
+export function formatDate(ymd: string, era: YearEra = getEra()): string {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(ymd);
   if (match === null) return EMPTY_DATE;
 
@@ -48,7 +50,7 @@ export function formatDate(ymd: string, era: YearEra = "BE"): string {
 }
 
 /** "2026-11" => "พ.ย. 2569" */
-export function formatMonth(key: string, era: YearEra = "BE"): string {
+export function formatMonth(key: string, era: YearEra = getEra()): string {
   const match = /^(\d{4})-(\d{2})$/.exec(key);
   if (match === null) return EMPTY_DATE;
 

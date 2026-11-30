@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\AccountController;
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\BackupController;
 use App\Http\Controllers\Api\BudgetController;
 use App\Http\Controllers\Api\CardPaymentController;
 use App\Http\Controllers\Api\CategoryController;
@@ -14,6 +15,7 @@ use App\Http\Controllers\Api\InstallmentPaymentController;
 use App\Http\Controllers\Api\PlannedItemController;
 use App\Http\Controllers\Api\RecurringExpenseController;
 use App\Http\Controllers\Api\RecurringOverrideController;
+use App\Http\Controllers\Api\ReportController;
 use App\Http\Controllers\Api\SavingsContributionController;
 use App\Http\Controllers\Api\SavingsGoalController;
 use App\Http\Controllers\Api\ScenarioController;
@@ -48,6 +50,12 @@ Route::middleware('auth:sanctum')->group(function () {
     // ---- forecast, what-if ----
     Route::get('forecast', [ForecastController::class, 'show']);
     Route::post('what-if/run', [WhatIfController::class, 'run']);
+
+    // ---- reports, backup ----
+    Route::get('reports', [ReportController::class, 'show']);
+    Route::get('reports/export', [ReportController::class, 'export']);
+    Route::get('backup', [BackupController::class, 'export']);
+    Route::post('backup/restore', [BackupController::class, 'restore'])->middleware('throttle:10,1');
 
     // ---- offline sync ----
     Route::post('sync/push', [SyncController::class, 'push'])->middleware('throttle:sync');

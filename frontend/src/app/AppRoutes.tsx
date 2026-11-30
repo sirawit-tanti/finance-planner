@@ -12,6 +12,8 @@ import WhatIfPage from "../features/whatif/WhatIfPage";
 import ExpensesPage from "../features/recurring/ExpensesPage";
 import IncomePage from "../features/recurring/IncomePage";
 import SavingsPage from "../features/savings/SavingsPage";
+import ReportsPage from "../features/reports/ReportsPage";
+import SettingsPage from "../features/settings/SettingsPage";
 import { NotFoundPage } from "../pages/NotFoundPage";
 import { PlaceholderPage } from "../pages/PlaceholderPage";
 import { GuestOnly, RequireAuth } from "./guards";
@@ -35,14 +37,8 @@ export function AppRoutes() {
           <Route path="forecast" element={<ForecastPage />} />
           <Route path="what-if" element={<WhatIfPage />} />
           <Route path="savings" element={<SavingsPage />} />
-          <Route
-            path="reports"
-            element={<PlaceholderPage title="รายงาน" step="4.5e" />}
-          />
-          <Route
-            path="settings"
-            element={<PlaceholderPage title="ตั้งค่า" step="4.5e" />}
-          />
+          <Route path="reports" element={<ReportsPage />} />
+          <Route path="settings" element={<SettingsPage />} />
           <Route path="sync-issues" element={<SyncIssuesPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Route>
