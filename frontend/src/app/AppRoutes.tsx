@@ -15,7 +15,6 @@ import SavingsPage from "../features/savings/SavingsPage";
 import ReportsPage from "../features/reports/ReportsPage";
 import SettingsPage from "../features/settings/SettingsPage";
 import { NotFoundPage } from "../pages/NotFoundPage";
-import { PlaceholderPage } from "../pages/PlaceholderPage";
 import { GuestOnly, RequireAuth } from "./guards";
 
 export function AppRoutes() {

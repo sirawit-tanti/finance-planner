@@ -3,6 +3,7 @@ import { useCallback, useState } from "react";
 import { NavLink, Outlet } from "react-router-dom";
 import { useAuth } from "../../features/auth/authContext";
 import { SyncToast } from "../../features/sync/SyncToast";
+import { InstallCard } from "../../features/pwa/InstallCard";
 import { useSync } from "../../features/sync/syncContext";
 import { Button } from "../ui/Button";
 import { ConnectionBadge } from "./ConnectionBadge";
@@ -114,6 +115,8 @@ export function AppLayout() {
             รายการที่ยังไม่ซิงค์จะหายเมื่อปิดแอป
           </p>
         ) : null}
+
+        <InstallCard variant="banner" />
 
         <main className="flex-1 p-4 pb-28 md:p-8 md:pb-8">
           <Outlet />

@@ -27,17 +27,23 @@ registerRoute(
   }),
 );
 
-// 3) The app tells us when the user accepts an update.
+// 3) The app tells us when the user accepts an update (UpdateBanner / Settings).
 self.addEventListener("message", (event) => {
   if (event.data?.type === "SKIP_WAITING") {
     void self.skipWaiting();
   }
 });
 
-// 4) Background Sync (Chromium only; iOS Safari does not support it).
-//    The sync logic needs IndexedDB data and the auth token, which live in the
-//    app, so the worker only wakes any open app window and asks it to sync.
-//    If no window is open, sync runs the next time the app is opened.
+// 4) Take control of open pages as soon as this version activates, so the reload that follows
+//    an update (and the very first install) is served by the new worker.
+self.addEventListener("activate", (event) => {
+  event.waitUntil(self.clients.claim());
+});
+
+// 5) Background Sync (Chromium only; iOS Safari does not support it).
+//    The sync logic needs IndexedDB data and the auth token, which live in the app, so the worker
+//    only wakes any open app window and asks it to sync. If no window is open, sync runs the next
+//    time the app is opened.
 self.addEventListener("sync", ((event: SyncEvent) => {
   if (event.tag !== "sync-outbox") return;
   event.waitUntil(

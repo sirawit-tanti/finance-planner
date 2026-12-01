@@ -22,6 +22,7 @@ import {
   type SettingsFormValues,
 } from "./schemas";
 import { StaleNotice } from "../../components/ui/StaleNotice";
+import { PwaSection } from "../pwa/PwaSection";
 
 const schema = settingsResponseSchema.shape.data;
 
@@ -188,6 +189,7 @@ export default function SettingsPage() {
 
       <CategoriesSection />
       <DataSection />
+      <PwaSection />
     </div>
   );
 }

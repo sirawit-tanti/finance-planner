@@ -3,10 +3,12 @@ import { createRoot } from "react-dom/client";
 import { registerSW } from "virtual:pwa-register";
 import "./index.css";
 import App from "./App";
+import { captureInstallPrompt } from "./features/pwa/useInstallPrompt";
+import { initServiceWorker } from "./features/pwa/useServiceWorker";
 
-// Registers the service worker. The "new version available" prompt UI
-// and the sync listener are built in Phase 5.
-registerSW({ immediate: true });
+// Both listen for browser events that can fire before React is ready, so they start first.
+captureInstallPrompt(window);
+initServiceWorker(registerSW);
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
