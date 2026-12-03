@@ -54,6 +54,41 @@ class MoneyMathTest extends TestCase
         }
     }
 
+    public function test_a_tiny_total_over_many_parts_never_produces_a_negative_part(): void
+    {
+        $parts = MoneyMath::splitEvenly('1.00', 120);
+
+        $this->assertCount(120, $parts);
+        $sum = BigDecimal::of('0.00');
+        foreach ($parts as $part) {
+            $this->assertFalse($part->isNegative());
+            $sum = $sum->plus($part);
+        }
+        $this->assertSame('1.00', (string) $sum);
+        $this->assertSame('0.00', (string) $parts[0]);    // 100 satang over 120 parts: the first 20 get nothing
+        $this->assertSame('0.01', (string) $parts[119]);
+    }
+
+    public function test_split_evenly_is_exact_and_never_negative_for_many_random_inputs(): void
+    {
+        mt_srand(424242);
+        for ($i = 0; $i < 500; $i++) {
+            $cents = mt_rand(1, 5_000_000);
+            $total = sprintf('%d.%02d', intdiv($cents, 100), $cents % 100);
+            $count = mt_rand(1, 360);
+
+            $parts = MoneyMath::splitEvenly($total, $count);
+            $sum = BigDecimal::of('0.00');
+            foreach ($parts as $part) {
+                $this->assertFalse($part->isNegative(), "negative part for {$total} / {$count}");
+                $sum = $sum->plus($part);
+            }
+
+            $this->assertCount($count, $parts);
+            $this->assertSame($total, (string) $sum, "sum for {$total} / {$count}");
+        }
+    }
+
     public function test_pow_matches_known_value(): void
     {
         $value = MoneyMath::pow(BigDecimal::of('1.01'), 12);

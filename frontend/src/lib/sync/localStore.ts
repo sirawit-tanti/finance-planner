@@ -195,7 +195,7 @@ export class LocalStore {
       if (!existing || existing.deleted)
         throw new Error("ไม่พบรายการที่ต้องการแก้ไข");
 
-      if (pendingCreate) {
+      if (pendingCreate && pendingCreate.attempts === 0) {
         // The server has never seen this row: fold the edit into the create, or drop the create altogether.
         if (action === "update") {
           const updated: OutboxOp = {

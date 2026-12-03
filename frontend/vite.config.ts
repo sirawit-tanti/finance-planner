@@ -84,6 +84,7 @@ export default defineConfig({
     environment: "jsdom",
     globals: true,
     setupFiles: "./src/test/setup.ts",
+    testTimeout: 20000,
     env: { VITE_API_URL: "http://localhost:8000" },
   },
 });

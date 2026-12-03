@@ -505,3 +505,94 @@ describe("housekeeping", () => {
     ).toHaveLength(0);
   });
 });
+
+describe("a create that may already be on the server", () => {
+  it("an edit after a send attempt travels as its own operation and is not lost", async () => {
+    const create = await store.enqueue({
+      entity: "transactions",
+      action: "create",
+      entityId: "t1",
+      payload: { name: "a", amount: "10" },
+    });
+    await store.bumpAttempts([create!.seq]);
+
+    const edit = await store.enqueue({
+      entity: "transactions",
+      action: "update",
+      entityId: "t1",
+      payload: { amount: "20" },
+    });
+
+    expect(edit?.seq).not.toBe(create?.seq);
+    const [first] = await store.nextPushBatch(10);
+    expect(first?.action).toBe("create");
+    expect(first?.payload).toEqual({ name: "a", amount: "10" }); // what was sent stays exactly as it was
+
+    await store.completeOp(first!.seq, {
+      id: "t1",
+      version: 1,
+      deleted_at: null,
+      name: "a",
+      amount: "10",
+    });
+
+    const [second] = await store.nextPushBatch(10);
+    expect(second).toMatchObject({
+      action: "update",
+      baseVersion: 1,
+      payload: { amount: "20" },
+    });
+    expect((await store.getRecord("transactions", "t1"))?.data.amount).toBe(
+      "20",
+    );
+  });
+
+  it("a delete after a send attempt is kept (the server may have the row) and sent on the new version", async () => {
+    const create = await store.enqueue({
+      entity: "transactions",
+      action: "create",
+      entityId: "t1",
+      payload: { name: "a" },
+    });
+    await store.bumpAttempts([create!.seq]);
+
+    const removal = await store.enqueue({
+      entity: "transactions",
+      action: "delete",
+      entityId: "t1",
+    });
+
+    expect(removal).not.toBeNull();
+    expect(await store.counts()).toEqual({ pending: 2, failed: 0 });
+    expect(await store.listRecords("transactions")).toHaveLength(0); // hidden at once
+
+    const [first] = await store.nextPushBatch(10);
+    await store.completeOp(first!.seq, {
+      id: "t1",
+      version: 1,
+      deleted_at: null,
+      name: "a",
+    });
+    const [second] = await store.nextPushBatch(10);
+
+    expect(second).toMatchObject({ action: "delete", baseVersion: 1 });
+  });
+
+  it("a create that was never sent can still be cancelled by a delete", async () => {
+    await store.enqueue({
+      entity: "transactions",
+      action: "create",
+      entityId: "t1",
+      payload: { name: "a" },
+    });
+
+    expect(
+      await store.enqueue({
+        entity: "transactions",
+        action: "delete",
+        entityId: "t1",
+      }),
+    ).toBeNull();
+    expect(await store.counts()).toEqual({ pending: 0, failed: 0 });
+  });
+});

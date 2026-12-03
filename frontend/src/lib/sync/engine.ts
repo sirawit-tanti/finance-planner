@@ -248,13 +248,10 @@ export class SyncEngine {
       const batch = await this.store.nextPushBatch(PUSH_BATCH);
       if (batch.length === 0) break;
 
-      let results;
-      try {
-        results = await this.api.push(deviceId, batch.map(toWire));
-      } catch (error) {
-        await this.store.bumpAttempts(batch.map((op) => op.seq));
-        throw error;
-      }
+      // From here on the server may see these operations (and its answer may be lost): count the attempt
+      // BEFORE sending, so a change made while the request is in flight is never folded into a sent create.
+      await this.store.bumpAttempts(batch.map((op) => op.seq));
+      const results = await this.api.push(deviceId, batch.map(toWire));
 
       const byOpId = new Map(results.map((r) => [r.op_id, r]));
       let progressed = false;

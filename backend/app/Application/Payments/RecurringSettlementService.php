@@ -9,6 +9,7 @@ use App\Models\IncomeSource;
 use App\Models\RecurringExpense;
 use App\Models\RecurringOverride;
 use App\Models\Transaction;
+use Brick\Math\BigDecimal;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Validation\ValidationException;
 
@@ -69,7 +70,8 @@ final class RecurringSettlementService
         if ($alreadyDone) {
             throw ValidationException::withMessages(['occurrence_date' => ['รอบนี้บันทึกไปแล้ว']]);
         }
-        if (! is_numeric($data['amount']) || (float) $data['amount'] <= 0) {
+        $amount = $data['amount'];
+        if (! is_string($amount) || ! preg_match('/^\d+(\.\d+)?$/', $amount) || BigDecimal::of($amount)->isLessThanOrEqualTo(0)) {
             throw ValidationException::withMessages(['amount' => ['จำนวนเงินต้องมากกว่า 0']]);
         }
 

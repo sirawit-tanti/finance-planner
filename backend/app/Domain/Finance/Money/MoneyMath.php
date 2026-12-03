@@ -77,10 +77,12 @@ final class MoneyMath
 
     /**
      * Split a money total into EXACTLY $parts values that sum to the total.
-     * The first (parts - 1) values are round2(total / parts); the last value
-     * is total minus the others, so it absorbs the rounding difference.
+     * The first (parts - 1) values are round2(total / parts); the last value is total minus the
+     * others, so it absorbs the rounding difference. If that would make the last value negative
+     * (a tiny total over many parts), every part is rounded DOWN instead and the leftover
+     * satang are handed out one each to the last parts.
      *
-     * @return list<BigDecimal>  always count == $parts
+     * @return list<BigDecimal>  always count == $parts, every value >= 0
      */
     public static function splitEvenly(BigDecimal|string $total, int $parts): array
     {
@@ -93,7 +95,29 @@ final class MoneyMath
 
         // Fixed-size result: the row count can never differ from $parts.
         $result = array_fill(0, $parts, $share);
-        $result[$parts - 1] = $total->minus($share->multipliedBy($parts - 1));
+        $last = $total->minus($share->multipliedBy($parts - 1));
+
+        if ($last->isNegative()) {
+            return self::splitByFloor($total, $parts);
+        }
+
+        $result[$parts - 1] = $last;
+
+        return $result;
+    }
+
+    /** @return list<BigDecimal> */
+    private static function splitByFloor(BigDecimal $total, int $parts): array
+    {
+        $cents = $total->multipliedBy(100)->toScale(0);
+        $base = $cents->dividedBy($parts, 0, RoundingMode::Down);
+        $extra = $cents->minus($base->multipliedBy($parts))->toInt(); // 0 .. parts-1 satang left over
+
+        $result = [];
+        for ($i = 0; $i < $parts; $i++) {
+            $part = $i >= $parts - $extra ? $base->plus(1) : $base;
+            $result[] = $part->dividedBy(100, self::MONEY_SCALE, RoundingMode::HalfUp);
+        }
 
         return $result;
     }

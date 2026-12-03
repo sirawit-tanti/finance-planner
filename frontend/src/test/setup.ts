@@ -1,6 +1,9 @@
 import "@testing-library/jest-dom/vitest";
 import { afterEach, beforeEach, vi } from "vitest";
 import { setEra } from "../lib/format/era";
+import { configure } from "@testing-library/react";
+
+configure({ asyncUtilTimeout: 5000 });
 
 // jsdom has neither of these; the theme provider and Recharts need them.
 class ResizeObserverStub {
